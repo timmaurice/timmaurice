@@ -187,6 +187,45 @@ describe('fetchRepositories image lookup', () => {
   });
 });
 
+describe('file list ref', () => {
+  it('lists the files at the latest release tag, and at the branch without releases', async () => {
+    const repos = [
+      { id: 1, name: 'lovelace-chargespot-card', topics: ['hacs'], default_branch: 'main' },
+      { id: 2, name: 'lovelace-radar-card', topics: ['hacs'], default_branch: 'main' },
+    ];
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (url.includes('/repos?per_page=100')) return Promise.resolve(jsonResponse(repos));
+      if (url.endsWith('/lovelace-chargespot-card/releases')) {
+        return Promise.resolve(
+          jsonResponse([
+            {
+              tag_name: '0.4.0-beta.1',
+              published_at: '2026-12-17',
+              draft: false,
+              prerelease: true,
+            },
+            { tag_name: '0.3.0', published_at: '2026-12-16', draft: false, prerelease: false },
+          ]),
+        );
+      }
+      if (url.endsWith('/lovelace-radar-card/releases')) return Promise.resolve(jsonResponse([]));
+      if (url.includes('data.jsdelivr.com')) return Promise.resolve(jsonResponse({ files: [] }));
+      return Promise.resolve(jsonResponse(null, { ok: false }));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await fetchRepositories();
+    const listings = fetchMock.mock.calls
+      .map(([url]) => String(url))
+      .filter((url) => url.includes('data.jsdelivr.com'))
+      .map((url) => url.replace(/^.*\/timmaurice\//, '').replace(/\?.*$/, ''))
+      .sort();
+
+    // The stable tag, not the newer pre-release; the branch only without any release.
+    expect(listings).toEqual(['lovelace-chargespot-card@0.3.0', 'lovelace-radar-card@main']);
+  });
+});
+
 describe('latestReleaseDate', () => {
   const rel = (published_at: string | null, prerelease = false, draft = false) => ({
     published_at,
