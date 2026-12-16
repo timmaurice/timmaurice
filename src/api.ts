@@ -105,19 +105,20 @@ async function findImage(
 }
 
 /**
- * Fetches the paths of all files in a repository branch from jsDelivr's listing API.
- * Unlike the GitHub API it does not count against the 60 requests per hour that an
- * unauthenticated visitor gets, which the repo list and release lookups already use.
- * The listing can lag behind the branch for a few hours, which is fine for images.
+ * Fetches the paths of all files in a repository at a release tag or branch from jsDelivr's
+ * listing API. Unlike the GitHub API it does not count against the 60 requests per hour that
+ * an unauthenticated visitor gets, which the repo list and release lookups already use.
+ * Pass a release tag where there is one: jsDelivr resolves a branch to a commit once and
+ * keeps that listing for a long time, so files added since (a new icon) stay missing.
  *
  * @param {string} repoName Repository name.
- * @param {string} branch Branch to list.
+ * @param {string} ref Release tag, or the branch for a repo without releases.
  * @returns {Promise<Set<string> | null>} File paths, or null when the listing is unavailable.
  */
-async function fetchRepoFiles(repoName: string, branch: string): Promise<Set<string> | null> {
+async function fetchRepoFiles(repoName: string, ref: string): Promise<Set<string> | null> {
   try {
     const response = await fetch(
-      `${JSDELIVR_DATA_URL}/${GITHUB_USERNAME}/${repoName}@${branch}?structure=flat`,
+      `${JSDELIVR_DATA_URL}/${GITHUB_USERNAME}/${repoName}@${ref}?structure=flat`,
     );
     if (!response.ok) return null;
     const data = await response.json();
@@ -188,19 +189,33 @@ export function logRateLimit(response: Response) {
   return undefined;
 }
 
+interface Release {
+  tag_name?: string;
+  published_at: string | null;
+  draft: boolean;
+  prerelease: boolean;
+}
+
 /**
- * Returns the publish date of the latest release: the newest stable one, or the newest
- * pre-release when there is no stable release. Drafts are ignored.
+ * Returns the latest release: the newest stable one, or the newest pre-release when there
+ * is no stable release. Drafts are ignored.
  *
- * @param {{ published_at: string | null; draft: boolean; prerelease: boolean }[]} releases Releases, newest first (as the GitHub API returns them).
+ * @param {Release[]} releases Releases, newest first (as the GitHub API returns them).
+ * @returns {Release | undefined} The release, or undefined without any published release.
+ */
+export function latestRelease(releases: Release[]): Release | undefined {
+  const published = releases.filter((release) => !release.draft && release.published_at);
+  return published.find((release) => !release.prerelease) ?? published[0];
+}
+
+/**
+ * Returns the publish date of the latest release (see latestRelease).
+ *
+ * @param {Release[]} releases Releases, newest first (as the GitHub API returns them).
  * @returns {string | undefined} ISO timestamp, or undefined without any published release.
  */
-export function latestReleaseDate(
-  releases: { published_at: string | null; draft: boolean; prerelease: boolean }[],
-): string | undefined {
-  const published = releases.filter((release) => !release.draft && release.published_at);
-  const latest = published.find((release) => !release.prerelease) ?? published[0];
-  return latest?.published_at ?? undefined;
+export function latestReleaseDate(releases: Release[]): string | undefined {
+  return latestRelease(releases)?.published_at ?? undefined;
 }
 
 /**
@@ -279,8 +294,36 @@ export async function fetchRepositories(
     filteredData,
     async (repo) => {
       const baseUrl = `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${repo.name}/${repo.default_branch}`;
+      // Releases first: the latest tag is where the file list is read (see fetchRepoFiles).
+      let releaseTag: string | undefined;
+      try {
+        const releasesResponse = await fetch(
+          `https://api.github.com/repos/${GITHUB_USERNAME}/${repo.name}/releases`,
+        );
+        logRateLimit(releasesResponse);
+        if (releasesResponse.ok) {
+          const releases = await releasesResponse.json();
+          releaseTag = latestRelease(releases)?.tag_name;
+          repo.released_at = latestReleaseDate(releases);
+          repo.download_count = releases.reduce(
+            (total: number, release: { assets?: { download_count: number }[] }) => {
+              return (
+                total +
+                (release.assets || []).reduce(
+                  (assetTotal: number, asset: { download_count: number }) =>
+                    assetTotal + asset.download_count,
+                  0,
+                )
+              );
+            },
+            0,
+          );
+        }
+      } catch {
+        repo.download_count = 0;
+      }
       // Knowing the files up front avoids guessing image paths (one 404 per wrong guess).
-      const files = await fetchRepoFiles(repo.name, repo.default_branch);
+      const files = await fetchRepoFiles(repo.name, releaseTag ?? repo.default_branch);
 
       // 1. Fetch HACS metadata
       try {
@@ -317,33 +360,6 @@ export async function fetchRepositories(
 
       // 3. Fetch Screenshot
       repo.screenshot_url = await findImage(baseUrl, repo.name, 'screenshot', files);
-
-      // 4. Fetch Release Downloads
-      try {
-        const releasesResponse = await fetch(
-          `https://api.github.com/repos/${GITHUB_USERNAME}/${repo.name}/releases`,
-        );
-        logRateLimit(releasesResponse);
-        if (releasesResponse.ok) {
-          const releases = await releasesResponse.json();
-          repo.released_at = latestReleaseDate(releases);
-          repo.download_count = releases.reduce(
-            (total: number, release: { assets?: { download_count: number }[] }) => {
-              return (
-                total +
-                (release.assets || []).reduce(
-                  (assetTotal: number, asset: { download_count: number }) =>
-                    assetTotal + asset.download_count,
-                  0,
-                )
-              );
-            },
-            0,
-          );
-        }
-      } catch {
-        repo.download_count = 0;
-      }
 
       processedCount++;
       if (onProgress) {
