@@ -187,6 +187,35 @@ describe('fetchRepositories image lookup', () => {
   });
 });
 
+describe('hanging lookups', () => {
+  it('still returns the repos when jsDelivr and the brands index never answer', async () => {
+    const timeout = AbortSignal.timeout.bind(AbortSignal);
+    const timeoutSpy = vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => timeout(10));
+    const repos = [
+      { id: 1, name: 'lovelace-radar-card', topics: ['hacs'], default_branch: 'main' },
+    ];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+        if (url.includes('/repos?per_page=100')) return Promise.resolve(jsonResponse(repos));
+        if (url.includes('data.jsdelivr.com') || url.includes('domains.json')) {
+          return new Promise((_, reject) => {
+            init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+          });
+        }
+        // The image lookup falls back to probing the candidates.
+        return Promise.resolve(jsonResponse(null, { ok: url.endsWith('/main/icon.png') }));
+      }),
+    );
+
+    const result = await fetchRepositories();
+    timeoutSpy.mockRestore();
+
+    expect(result.map((r) => r.name)).toEqual(['lovelace-radar-card']);
+    expect(result[0].icon_url).toMatch(/lovelace-radar-card\/main\/icon\.png$/);
+  });
+});
+
 describe('file list ref', () => {
   it('lists the files at the latest release tag, and at the branch without releases', async () => {
     const repos = [

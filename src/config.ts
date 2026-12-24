@@ -19,6 +19,10 @@ export const LEGACY_CACHE_KEYS = ['gh_repos_cache', 'gh_repos_cache_v2'];
 export const CACHE_DURATION = MS_PER_HOUR; // 1 hour
 export const CONCURRENCY_LIMIT = 5;
 
+// The page renders only once every request has settled, so none may hang forever.
+export const LOOKUP_TIMEOUT = 5 * MS_PER_SECOND; // optional lookups that have a fallback
+export const GITHUB_TIMEOUT = 15 * MS_PER_SECOND; // the repo and release data itself
+
 export const HA_BRANDS_URL =
   'https://raw.githubusercontent.com/home-assistant/brands/master/custom_integrations';
 
