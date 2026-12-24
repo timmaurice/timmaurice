@@ -37,6 +37,19 @@ export default defineConfig({
         ],
       },
     }),
+    {
+      // Last, so it also covers the tags the PWA plugin adds.
+      name: 'one-line-html',
+      transformIndexHtml: {
+        order: 'post',
+        handler: (html) =>
+          html
+            .replace(/<!--.*?-->/gs, '')
+            .replace(/\s+/g, ' ')
+            .replace(/> </g, '><')
+            .trim(),
+      },
+    },
   ],
   resolve: {
     alias: {
