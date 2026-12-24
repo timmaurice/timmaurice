@@ -1,15 +1,10 @@
 import { defineConfig } from 'vite';
-import { compression } from 'vite-plugin-compression2';
-import { ViteMinifyPlugin } from 'vite-plugin-minify';
 import { fileURLToPath, URL } from 'node:url';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   base: '/timmaurice/',
   plugins: [
-    ViteMinifyPlugin({}),
-    compression(), // Gzip
-    compression({ algorithm: 'brotliCompress', exclude: [/\.(br)$/, /\.(gz)$/] }), // Brotli
     VitePWA({
       registerType: 'autoUpdate',
       filename: 'sw.js',
@@ -38,9 +33,5 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
-  },
-  build: {
-    minify: 'esbuild',
-    cssMinify: true,
   },
 });
