@@ -20,15 +20,12 @@ export function formatDate(dateString: string): string {
  * Determines the category of a repository based on its name.
  *
  * @param {string} repoName The name of the repository.
- * @returns {'plugin' | 'integration' | 'other'} The category.
+ * @returns {'plugin' | 'integration'} The category.
  */
-export function getRepoCategory(repoName: string): 'plugin' | 'integration' | 'other' {
+export function getRepoCategory(repoName: string): 'plugin' | 'integration' {
   const lowerName = repoName.toLowerCase();
   if (lowerName.includes('lovelace') || lowerName.includes('card')) {
     return 'plugin';
-  }
-  if (lowerName === 'stylus-salesforce-fixes') {
-    return 'other';
   }
   return 'integration';
 }
