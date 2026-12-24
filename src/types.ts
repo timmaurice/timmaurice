@@ -16,16 +16,6 @@ export interface Repository {
   download_count?: number;
 }
 
-export interface CacheData {
-  timestamp: number;
-  repos: Repository[];
-  rateLimit?: {
-    limit: string;
-    remaining: string;
-    reset: string;
-  };
-}
-
 export interface Umami {
   track: (eventName: string, data?: Record<string, string | number | boolean>) => void;
 }

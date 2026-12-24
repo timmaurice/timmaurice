@@ -1,7 +1,7 @@
 import '@/scss/main.scss';
 import { html, render } from 'lit-html';
 import { repeat } from 'lit-html/directives/repeat.js';
-import { fetchRepositories } from '@/api';
+import { loadRepositories } from '@/api';
 import type { Repository } from '@/types';
 import { repoCardTemplate, errorTemplate, iconTemplate, skeletonCardTemplate } from '@/ui';
 import { debounce, matchesCategory, releaseDate, trackEvent } from '@/utils';
@@ -33,8 +33,6 @@ interface AppState {
   sortBy: string;
   categoryFilter: 'all' | 'plugin' | 'integration';
   loading: boolean;
-  progressText: string;
-  progressWidth: string;
 }
 
 const state: AppState = {
@@ -46,8 +44,6 @@ const state: AppState = {
   sortBy: 'popular',
   categoryFilter: 'all',
   loading: true,
-  progressText: 'Initializing...',
-  progressWidth: '0%',
 };
 
 /**
@@ -179,20 +175,12 @@ const appTemplate = (
 `;
 
 /**
- * Returns the loading state template, featuring a progress bar and
- * animated skeleton cards to prevent layout shift.
+ * Returns the loading state template with animated skeleton cards to prevent
+ * layout shift.
  */
 const loaderTemplate = () => html`
   ${headerTemplate()}
   <main>
-    <div class="controls-container">
-      <div class="progress-container">
-        <div class="progress-bar-wrapper">
-          <div id="progressBar" class="progress-bar" style="width: ${state.progressWidth}"></div>
-        </div>
-        <div id="progressText" class="progress-text">${state.progressText}</div>
-      </div>
-    </div>
     <div class="grid">${Array.from({ length: 8 }).map(() => skeletonCardTemplate())}</div>
   </main>
 `;
@@ -330,11 +318,7 @@ async function init() {
   updateUI();
 
   try {
-    state.repositories = await fetchRepositories((current, total, name) => {
-      state.progressWidth = `${(current / total) * 100}%`;
-      state.progressText = `Fetching ${name} (${current}/${total})...`;
-      updateUI();
-    });
+    state.repositories = await loadRepositories();
 
     state.totalStars = state.repositories.reduce((sum, repo) => sum + repo.stargazers_count, 0);
     state.totalDownloads = state.repositories.reduce(
@@ -345,17 +329,6 @@ async function init() {
 
     applyFiltersAndSort();
     updateUI();
-
-    // Preload priority images to improve LCP
-    state.filteredRepositories.slice(0, 2).forEach((repo) => {
-      if (repo.screenshot_url) {
-        const link = document.createElement('link');
-        link.rel = 'preload';
-        link.as = 'image';
-        link.href = `https://images.weserv.nl/?url=${encodeURIComponent(repo.screenshot_url)}&w=600&fit=cover&output=webp&q=75&il`;
-        document.head.appendChild(link);
-      }
-    });
   } catch (error) {
     const app = document.querySelector<HTMLDivElement>('#app')!;
     console.error('[App] Critical initialization error:', error);

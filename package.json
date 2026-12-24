@@ -7,10 +7,11 @@
     "node": ">=20.19.0"
   },
   "scripts": {
+    "data": "bun scripts/fetch-repos.ts > public/repos.json",
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "lint": "eslint src --ext .ts",
+    "lint": "eslint src scripts --ext .ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "format": "prettier --write \"src/**/*.{ts,css,scss}\" \"*.html\""
