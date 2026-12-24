@@ -5,7 +5,7 @@ import { fetchRepositories } from '@/api';
 import type { Repository } from '@/types';
 import { repoCardTemplate, errorTemplate, iconTemplate, skeletonCardTemplate } from '@/ui';
 import { debounce, matchesCategory, releaseDate, trackEvent } from '@/utils';
-import { ANALYTICS_WEBSITE_ID, ANALYTICS_DOMAINS } from '@/config';
+import { ANALYTICS_WEBSITE_ID, ANALYTICS_DOMAINS, GITHUB_USERNAME } from '@/config';
 
 /**
  * Dynamically injects the Umami analytics script into the document head.
@@ -57,7 +57,16 @@ const state: AppState = {
 const headerTemplate = () => html`
   <header class="app-header">
     <h1>Home Assistant Apps</h1>
-    <p>Custom cards and integrations by @timmaurice</p>
+    <p>
+      Custom cards and integrations by
+      <a
+        href="https://github.com/${GITHUB_USERNAME}"
+        target="_blank"
+        rel="noopener noreferrer"
+        @click=${() => trackEvent('developer-click', { developer: GITHUB_USERNAME })}
+        >@${GITHUB_USERNAME}</a
+      >
+    </p>
     <div id="headerStats" class="header-stats ${state.repositories.length > 0 ? '' : 'hidden'}">
       <div class="stat-item">
         ${iconTemplate('star', 'star')}

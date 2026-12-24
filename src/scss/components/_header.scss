@@ -26,6 +26,15 @@
     @include respond-to('md') {
       font-size: 1rem;
     }
+
+    a {
+      color: var(--accent-text);
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
   }
 }
 

@@ -9,6 +9,8 @@ import {
   HA_BRANDS_URL,
   BRANDS_DOMAINS_URL,
   JSDELIVR_DATA_URL,
+  LOOKUP_TIMEOUT,
+  GITHUB_TIMEOUT,
 } from '@/config';
 
 /**
@@ -119,6 +121,7 @@ async function fetchRepoFiles(repoName: string, ref: string): Promise<Set<string
   try {
     const response = await fetch(
       `${JSDELIVR_DATA_URL}/${GITHUB_USERNAME}/${repoName}@${ref}?structure=flat`,
+      { signal: AbortSignal.timeout(LOOKUP_TIMEOUT) },
     );
     if (!response.ok) return null;
     const data = await response.json();
@@ -136,7 +139,9 @@ async function fetchRepoFiles(repoName: string, ref: string): Promise<Set<string
  */
 async function fetchBrandDomains(): Promise<Set<string> | null> {
   try {
-    const response = await fetch(BRANDS_DOMAINS_URL);
+    const response = await fetch(BRANDS_DOMAINS_URL, {
+      signal: AbortSignal.timeout(LOOKUP_TIMEOUT),
+    });
     if (!response.ok) return null;
     const data = await response.json();
     return Array.isArray(data?.custom) ? new Set<string>(data.custom) : null;
@@ -247,6 +252,7 @@ export async function fetchRepositories(
 
   const response = await fetch(
     `https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100`,
+    { signal: AbortSignal.timeout(GITHUB_TIMEOUT) },
   );
 
   const currentRateLimit = logRateLimit(response);
@@ -299,6 +305,7 @@ export async function fetchRepositories(
       try {
         const releasesResponse = await fetch(
           `https://api.github.com/repos/${GITHUB_USERNAME}/${repo.name}/releases`,
+          { signal: AbortSignal.timeout(GITHUB_TIMEOUT) },
         );
         logRateLimit(releasesResponse);
         if (releasesResponse.ok) {
@@ -328,7 +335,9 @@ export async function fetchRepositories(
       // 1. Fetch HACS metadata
       try {
         const hacsResponse =
-          files && !files.has('hacs.json') ? null : await fetch(`${baseUrl}/hacs.json`);
+          files && !files.has('hacs.json')
+            ? null
+            : await fetch(`${baseUrl}/hacs.json`, { signal: AbortSignal.timeout(LOOKUP_TIMEOUT) });
         if (hacsResponse?.ok) {
           const hacsData = await hacsResponse.json();
           if (hacsData.name) {
