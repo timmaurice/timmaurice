@@ -31,6 +31,14 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+        // Fresh data first; the last copy when offline or after 5 seconds without an answer.
+        runtimeCaching: [
+          {
+            urlPattern: /\/repos\.json$/,
+            handler: 'NetworkFirst',
+            options: { cacheName: 'repos', networkTimeoutSeconds: 5 },
+          },
+        ],
       },
     }),
   ],
