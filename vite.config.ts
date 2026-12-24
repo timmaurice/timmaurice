@@ -7,6 +7,7 @@ export default defineConfig({
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: 'script-defer',
       filename: 'sw.js',
       manifestFilename: 'manifest.json',
       includeAssets: ['favicon.svg', 'robots.txt'],
