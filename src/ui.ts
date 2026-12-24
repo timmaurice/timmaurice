@@ -1,4 +1,4 @@
-import { html, svg, render } from 'lit-html';
+import { html, svg } from 'lit-html';
 import type { Repository } from '@/types';
 import {
   formatDate,
@@ -44,18 +44,24 @@ async function handleCopy(url: string, e: MouseEvent, repoName: string) {
   try {
     await navigator.clipboard.writeText(url);
 
-    // Visual feedback
-    const originalIcon = btn.innerHTML;
-    render(iconTemplate('check', 'check'), btn as HTMLElement);
+    // Visual feedback: the class swaps the copy icon for the check
     btn.classList.add('success');
-
-    setTimeout(() => {
-      btn.innerHTML = originalIcon;
-      btn.classList.remove('success');
-    }, 2000);
+    setTimeout(() => btn.classList.remove('success'), 2000);
   } catch (err) {
     console.error('Failed to copy!', err);
   }
+}
+
+/**
+ * Swaps an image that failed to load for its generated replacement, once: should the
+ * replacement fail too, setting it again would fire the next error event, forever.
+ *
+ * @param {Event} e The error event.
+ * @param {string} fallback The replacement image URL.
+ */
+function useFallbackImage(e: Event, fallback: string) {
+  const img = e.target as HTMLImageElement;
+  if (img.src !== fallback) img.src = fallback;
 }
 
 /**
@@ -118,7 +124,7 @@ export const repoCardTemplate = (repo: Repository, index: number, searchTerm: st
           loading="${isPriority ? 'eager' : 'lazy'}"
           fetchpriority="${isPriority ? 'high' : 'auto'}"
           decoding="async"
-          @error=${(e: Event) => ((e.target as HTMLImageElement).src = dynamicHero)}
+          @error=${(e: Event) => useFallbackImage(e, dynamicHero)}
         />
       </div>
       <div class="card-content">
@@ -129,7 +135,7 @@ export const repoCardTemplate = (repo: Repository, index: number, searchTerm: st
             class="card-icon-img"
             loading="lazy"
             decoding="async"
-            @error=${(e: Event) => ((e.target as HTMLImageElement).src = dynamicIcon)}
+            @error=${(e: Event) => useFallbackImage(e, dynamicIcon)}
           />
           <div class="card-title-group">
             <a
@@ -210,7 +216,7 @@ export const repoCardTemplate = (repo: Repository, index: number, searchTerm: st
             title="Copy HACS Repository URL"
             @click=${(e: MouseEvent) => handleCopy(repo.html_url, e, repo.name)}
           >
-            ${iconTemplate('copy')}
+            ${iconTemplate('copy', 'copy')} ${iconTemplate('check', 'check')}
           </button>
         </div>
       </div>

@@ -348,6 +348,11 @@
     height: 18px;
   }
 
+  &:not(.success) .check,
+  &.success .copy {
+    display: none;
+  }
+
   &:hover {
     background: rgba(255, 255, 255, 0.05);
     color: var(--text-primary);

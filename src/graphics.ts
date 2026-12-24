@@ -77,6 +77,7 @@ export function generateDynamicIcon(name: string): string {
 export function generateDynamicHero(name: string, description: string): string {
   const color = stringToColor(name);
   const displayName = name.replace('lovelace-', '').replace(/-/g, ' ');
+  const teaser = description.length > 45 ? `${description.substring(0, 45)}...` : description;
 
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
@@ -91,7 +92,7 @@ export function generateDynamicHero(name: string, description: string): string {
         ${displayName}
       </text>
       <text x="40" y="115" fill="rgba(255,255,255,0.7)" font-family="Inter, sans-serif" font-size="14" width="320">
-        ${description.substring(0, 45)}${description.length > 45 ? '...' : ''}
+        ${teaser.replace(/&/g, '&amp;').replace(/</g, '&lt;')}
       </text>
       <rect x="40" y="140" width="60" height="4" rx="2" fill="white" opacity="0.3" />
     </svg>
