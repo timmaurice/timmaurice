@@ -1,6 +1,7 @@
 @use '../mixins' as *;
 
 .app-header {
+  animation: fadeInDown 0.8s ease-out;
   margin-bottom: 3rem;
   text-align: center;
 
