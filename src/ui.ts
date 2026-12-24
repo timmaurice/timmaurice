@@ -74,19 +74,8 @@ function useFallbackImage(e: Event, fallback: string) {
  */
 export const repoCardTemplate = (repo: Repository, index: number, searchTerm: string = '') => {
   const category = getRepoCategory(repo.name);
-  let badgeClass = 'badge other';
-  let badgeText = 'Other';
-  let installUrl = '';
-
-  if (category === 'plugin') {
-    badgeClass = 'badge lovelace';
-    badgeText = 'Lovelace';
-    installUrl = `https://my.home-assistant.io/redirect/hacs_repository/?owner=${GITHUB_USERNAME}&repository=${repo.name}&category=plugin`;
-  } else if (category === 'integration') {
-    badgeClass = 'badge integration';
-    badgeText = 'Integration';
-    installUrl = `https://my.home-assistant.io/redirect/hacs_repository/?owner=${GITHUB_USERNAME}&repository=${repo.name}&category=integration`;
-  }
+  const badgeText = category === 'plugin' ? 'Lovelace' : 'Integration';
+  const installUrl = `https://my.home-assistant.io/redirect/hacs_repository/?owner=${GITHUB_USERNAME}&repository=${repo.name}&category=${category}`;
 
   const dynamicIcon = generateDynamicIcon(repo.name);
   const dynamicHero = generateDynamicHero(repo.name, repo.description || '');
@@ -106,16 +95,7 @@ export const repoCardTemplate = (repo: Repository, index: number, searchTerm: st
   const displayName = repo.hacs_name || repo.name.replace('lovelace-', '').replace(/-/g, ' ');
 
   return html`
-    <article
-      class="card"
-      data-id="${repo.id}"
-      data-name="${(repo.hacs_name || repo.name).toLowerCase()}"
-      data-description="${(repo.description || '').toLowerCase()}"
-      data-stars="${repo.stargazers_count}"
-      data-downloads="${repo.download_count || 0}"
-      data-updated="${updatedAt}"
-      data-alphabetical="${(repo.hacs_name || repo.name).replace('lovelace-', '').toLowerCase()}"
-    >
+    <article class="card" data-id="${repo.id}">
       <div class="card-image-wrapper">
         <img
           src="${screenshotUrl}"
@@ -157,7 +137,7 @@ export const repoCardTemplate = (repo: Repository, index: number, searchTerm: st
               <div class="card-developer">@${GITHUB_USERNAME}</div>
             </a>
             <div class="badge-group">
-              <span class="${badgeClass}">${badgeText}</span>
+              <span class="badge ${badgeText.toLowerCase()}">${badgeText}</span>
               ${hasBundledCard(repo) ? html`<span class="badge lovelace">Lovelace</span>` : ''}
               ${isRecentlyUpdated ? html`<span class="badge updated">Updated</span>` : ''}
             </div>
@@ -182,35 +162,17 @@ export const repoCardTemplate = (repo: Repository, index: number, searchTerm: st
           >
         </footer>
         <div class="card-actions">
-          ${
-            installUrl
-              ? html`
-                  <a
-                    href="${installUrl}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="install-btn"
-                    aria-label="Install ${repo.hacs_name || repo.name} via HACS"
-                    data-umami-event="install-click"
-                    data-umami-event-repository="${repo.name}"
-                  >
-                    GET
-                  </a>
-                `
-              : html`
-                  <a
-                    href="${repo.html_url}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="install-btn view-btn"
-                    aria-label="View ${repo.hacs_name || repo.name} on GitHub"
-                    data-umami-event="view-click"
-                    data-umami-event-repository="${repo.name}"
-                  >
-                    VIEW
-                  </a>
-                `
-          }
+          <a
+            href="${installUrl}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="install-btn"
+            aria-label="Install ${repo.hacs_name || repo.name} via HACS"
+            data-umami-event="install-click"
+            data-umami-event-repository="${repo.name}"
+          >
+            GET
+          </a>
           <button
             class="copy-btn"
             title="Copy HACS Repository URL"
