@@ -1,3 +1,12 @@
+/* Variable font, Latin characters only; other scripts fall back to the system font. */
+@font-face {
+  font-style: normal;
+  font-weight: 400 700;
+  src: url('../fonts/inter-latin.woff2') format('woff2');
+  font-family: 'Inter';
+  font-display: swap;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -10,7 +19,7 @@ body {
   min-height: 100vh;
   color: var(--text-primary);
   line-height: 1.5;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
 }
 
 #app {
