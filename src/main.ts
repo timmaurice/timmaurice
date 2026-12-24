@@ -254,7 +254,7 @@ const handleSearch = debounce((e: Event) => {
   state.searchTerm = (e.target as HTMLInputElement).value.toLowerCase();
 
   if (state.searchTerm.length > 2) {
-    trackEvent('search-query', { query: state.searchTerm });
+    trackEvent('search-query');
   }
 
   applyFiltersAndSort();
