@@ -36,7 +36,7 @@ I've created a central hub to easily explore, search, and install all of my cust
 
 ---
 
-## 🔌 My Home Assistant Custom HACS Lovelaces
+## 🔌 My Home Assistant Marketplace Cards
 
 | Repository | Downloads | Code Size | Issues | Stars | Last Commit |
 |---|---|---|---|---|---|
@@ -50,7 +50,7 @@ I've created a central hub to easily explore, search, and install all of my cust
 | [**Tankerkoenig Card**](https://github.com/timmaurice/lovelace-tankerkoenig-card) | [![GH-downloads](https://img.shields.io/github/downloads/timmaurice/lovelace-tankerkoenig-card/total?style=flat-square&label=%20)](https://github.com/timmaurice/lovelace-tankerkoenig-card/releases) | [![GH-code-size](https://img.shields.io/github/languages/code-size/timmaurice/lovelace-tankerkoenig-card?style=flat-square&label=%20)](https://github.com/timmaurice/lovelace-tankerkoenig-card) | [![GH-issues](https://img.shields.io/github/issues/timmaurice/lovelace-tankerkoenig-card?style=flat-square&label=%20)](https://github.com/timmaurice/lovelace-tankerkoenig-card/issues) | [![GH-stars](https://img.shields.io/github/stars/timmaurice/lovelace-tankerkoenig-card?style=flat-square&label=%20)](https://github.com/timmaurice/lovelace-tankerkoenig-card/stargazers) | [![GH-last-commit](https://img.shields.io/github/last-commit/timmaurice/lovelace-tankerkoenig-card?style=flat-square&label=%20)](https://github.com/timmaurice/lovelace-tankerkoenig-card/commits) |
 | [**Windy Card**](https://github.com/timmaurice/lovelace-windy-card) | [![GH-downloads](https://img.shields.io/github/downloads/timmaurice/lovelace-windy-card/total?style=flat-square&label=%20)](https://github.com/timmaurice/lovelace-windy-card/releases) | [![GH-code-size](https://img.shields.io/github/languages/code-size/timmaurice/lovelace-windy-card?style=flat-square&label=%20)](https://github.com/timmaurice/lovelace-windy-card) | [![GH-issues](https://img.shields.io/github/issues/timmaurice/lovelace-windy-card?style=flat-square&label=%20)](https://github.com/timmaurice/lovelace-windy-card/issues) | [![GH-stars](https://img.shields.io/github/stars/timmaurice/lovelace-windy-card?style=flat-square&label=%20)](https://github.com/timmaurice/lovelace-windy-card/stargazers) | [![GH-last-commit](https://img.shields.io/github/last-commit/timmaurice/lovelace-windy-card?style=flat-square&label=%20)](https://github.com/timmaurice/lovelace-windy-card/commits) |
 
-## 🔌 My Home Assistant HACS Integrations
+## 🔌 My Home Assistant Marketplace Integrations
 
 | Repository | Downloads | Code Size | Issues | Stars | Last Commit |
 |---|---|---|---|---|---|

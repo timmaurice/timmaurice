@@ -43,7 +43,7 @@ export function releaseDate(repo: Pick<Repository, 'released_at' | 'updated_at'>
 
 /**
  * Tells whether an integration ships a Lovelace card of its own. Such repos carry the
- * `lovelace-card` topic; HACS still installs them as an integration.
+ * `lovelace-card` topic; the Marketplace still installs them as an integration.
  *
  * @param {Pick<Repository, 'name' | 'topics'>} repo The repository.
  * @returns {boolean} True for an integration with a bundled card.

@@ -167,7 +167,7 @@ export const repoCardTemplate = (repo: Repository, index: number, searchTerm: st
             target="_blank"
             rel="noopener noreferrer"
             class="install-btn"
-            aria-label="Install ${repo.hacs_name || repo.name} via HACS"
+            aria-label="Get ${repo.hacs_name || repo.name} from the Home Assistant Marketplace"
             data-umami-event="install-click"
             data-umami-event-repository="${repo.name}"
           >
@@ -175,7 +175,7 @@ export const repoCardTemplate = (repo: Repository, index: number, searchTerm: st
           </a>
           <button
             class="copy-btn"
-            title="Copy HACS Repository URL"
+            title="Copy repository URL"
             @click=${(e: MouseEvent) => handleCopy(repo.html_url, e, repo.name)}
           >
             ${iconTemplate('copy', 'copy')} ${iconTemplate('check', 'check')}
